@@ -38,7 +38,7 @@ export default function HeroVisual() {
       {/* soft glow behind the core */}
       <div
         className="absolute inset-[18%] rounded-full blur-3xl"
-        style={{ background: "radial-gradient(circle, rgba(245,166,35,0.28), rgba(67,56,202,0.18) 60%, transparent 75%)" }}
+        style={{ background: "radial-gradient(circle, rgba(233, 168, 37,0.28), rgba(27, 79, 156,0.18) 60%, transparent 75%)" }}
       />
 
       {RINGS.map((ring) => (
@@ -78,7 +78,7 @@ export default function HeroVisual() {
       </div>
 
       {/* floating descriptor cards */}
-      <div className="absolute -left-1 top-[6%] hidden items-center gap-3 rounded-xl border border-white/15 bg-[#171340]/70 px-4 py-3 backdrop-blur-md sm:flex animate-float-slow">
+      <div className="absolute -left-1 top-[6%] hidden items-center gap-3 rounded-xl border border-white/15 bg-[#050F2B]/70 px-4 py-3 backdrop-blur-md sm:flex animate-float-slow">
         <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-signal-amber/15 text-signal-amber">
           <Users size={18} />
         </span>
@@ -87,7 +87,7 @@ export default function HeroVisual() {
           <span className="block text-[11px] text-white/60">Vetted engineers, ready to start</span>
         </span>
       </div>
-      <div className="absolute -right-1 bottom-[8%] hidden items-center gap-3 rounded-xl border border-white/15 bg-[#171340]/70 px-4 py-3 backdrop-blur-md sm:flex animate-float-delayed">
+      <div className="absolute -right-1 bottom-[8%] hidden items-center gap-3 rounded-xl border border-white/15 bg-[#050F2B]/70 px-4 py-3 backdrop-blur-md sm:flex animate-float-delayed">
         <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-signal-amber/15 text-signal-amber">
           <Code2 size={18} />
         </span>

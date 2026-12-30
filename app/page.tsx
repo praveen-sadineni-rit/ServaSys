@@ -155,7 +155,7 @@ function ChipRow({ items, reverse = false }: { items: string[]; reverse?: boolea
           {items.map((item) => (
             <span
               key={`${dup}-${item}`}
-              className="whitespace-nowrap rounded-full border border-[#E4E3F0] bg-white px-5 py-2.5 text-sm font-semibold text-ink-700"
+              className="whitespace-nowrap rounded-full border border-[#DAE3F0] bg-white px-5 py-2.5 text-sm font-semibold text-ink-700"
             >
               {item}
             </span>
@@ -176,12 +176,12 @@ export default function Home() {
       {/* ═════════ HERO ═════════ */}
       <section
         className="relative overflow-hidden text-white"
-        style={{ background: "linear-gradient(135deg, #120F36 0%, #2D2A6E 55%, #1E1A52 100%)" }}
+        style={{ background: "linear-gradient(135deg, #040D26 0%, #0B2A5E 55%, #071A42 100%)" }}
       >
         <div className="pointer-events-none absolute inset-0">
           <div className="bg-grid-faint absolute inset-0 opacity-[0.04]" />
           <div className="absolute -right-32 -top-32 h-[520px] w-[520px] rounded-full bg-signal-amber/10 blur-3xl" />
-          <div className="absolute -bottom-40 -left-32 h-[480px] w-[480px] rounded-full bg-[#4338CA]/30 blur-3xl" />
+          <div className="absolute -bottom-40 -left-32 h-[480px] w-[480px] rounded-full bg-[#1B4F9C]/30 blur-3xl" />
         </div>
 
         <HolidayBanner />
@@ -235,7 +235,7 @@ export default function Home() {
       </section>
 
       {/* ═════════ ROLES & STACKS STRIP ═════════ */}
-      <section aria-label="Roles and technologies" className="overflow-hidden border-b border-[#ECEBF5] bg-[#F6F5FC] py-6">
+      <section aria-label="Roles and technologies" className="overflow-hidden border-b border-[#E4EAF4] bg-[#F3F6FB] py-6">
         <ChipRow items={stackChips} />
       </section>
 
@@ -255,7 +255,7 @@ export default function Home() {
               <Reveal key={p.tag} delay={i * 0.1}>
                 <div
                   className="group relative h-full overflow-hidden rounded-3xl p-8 text-white sm:p-10"
-                  style={{ background: i === 0 ? "linear-gradient(145deg,#2D2A6E,#171340)" : "linear-gradient(145deg,#3D3894,#211C4D)" }}
+                  style={{ background: i === 0 ? "linear-gradient(145deg,#0B2A5E,#050F2B)" : "linear-gradient(145deg,#134386,#0A1D47)" }}
                 >
                   <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-signal-amber/10 blur-2xl transition-opacity duration-500 group-hover:opacity-100" />
                   <div className="relative">
@@ -287,7 +287,7 @@ export default function Home() {
       </section>
 
       {/* ═════════ SERVICES ═════════ */}
-      <section id="services" className="bg-[#F6F5FC] py-20 lg:py-28">
+      <section id="services" className="bg-[#F3F6FB] py-20 lg:py-28">
         <div className="container-x">
           <Reveal>
             <SectionHeading
@@ -300,7 +300,7 @@ export default function Home() {
           <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {services.map((s, i) => (
               <Reveal key={s.title} delay={(i % 3) * 0.08}>
-                <article className="group relative h-full overflow-hidden rounded-2xl border border-[#ECEBF5] bg-white p-7 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_16px_48px_rgba(23,19,64,0.10)]">
+                <article className="group relative h-full overflow-hidden rounded-2xl border border-[#E4EAF4] bg-white p-7 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_16px_48px_rgba(5, 15, 43,0.10)]">
                   <span className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-signal-amber transition-transform duration-300 group-hover:scale-x-100" />
                   <div className="flex items-start justify-between">
                     <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-ink-700/[0.07] text-ink-700 transition-colors duration-300 group-hover:bg-ink-700 group-hover:text-white">
@@ -312,7 +312,7 @@ export default function Home() {
                   <p className="mt-2 text-sm leading-relaxed text-gray-600">{s.desc}</p>
                   <div className="mt-5 flex flex-wrap gap-2">
                     {s.tags.map((t) => (
-                      <span key={t} className="rounded-md bg-[#F1F0FA] px-2.5 py-1 text-[11px] font-semibold text-ink-600">
+                      <span key={t} className="rounded-md bg-[#EAF0F8] px-2.5 py-1 text-[11px] font-semibold text-ink-600">
                         {t}
                       </span>
                     ))}
@@ -359,7 +359,7 @@ export default function Home() {
       </section>
 
       {/* ═════════ INDUSTRIES ═════════ */}
-      <section id="industries" className="overflow-hidden bg-[#F6F5FC] py-20 lg:py-24">
+      <section id="industries" className="overflow-hidden bg-[#F3F6FB] py-20 lg:py-24">
         <div className="container-x">
           <Reveal>
             <SectionHeading
@@ -379,7 +379,7 @@ export default function Home() {
       <section
         id="why"
         className="relative overflow-hidden py-20 text-white lg:py-28"
-        style={{ background: "linear-gradient(160deg, #171340 0%, #211C4D 60%, #2D2A6E 100%)" }}
+        style={{ background: "linear-gradient(160deg, #050F2B 0%, #0A1D47 60%, #0B2A5E 100%)" }}
       >
         <div className="pointer-events-none absolute inset-0">
           <div className="bg-grid-faint absolute inset-0 opacity-[0.03]" />
@@ -439,7 +439,7 @@ export default function Home() {
       <section id="careers" className="bg-white py-20 lg:py-24">
         <div className="container-x">
           <Reveal>
-            <div className="relative overflow-hidden rounded-3xl bg-[#F6F5FC] px-8 py-12 sm:px-12 lg:flex lg:items-center lg:justify-between lg:gap-10 lg:px-16">
+            <div className="relative overflow-hidden rounded-3xl bg-[#F3F6FB] px-8 py-12 sm:px-12 lg:flex lg:items-center lg:justify-between lg:gap-10 lg:px-16">
               <div className="pointer-events-none absolute -left-10 -top-10 h-44 w-44 rounded-full bg-signal-amber/20 blur-3xl" />
               <div className="relative max-w-2xl">
                 <p className="eyebrow eyebrow-ink">For job seekers</p>
@@ -471,7 +471,7 @@ export default function Home() {
       {/* ═════════ CTA BAND ═════════ */}
       <section
         className="relative overflow-hidden py-16 text-center text-white"
-        style={{ background: "linear-gradient(120deg, #2D2A6E 0%, #3D3894 50%, #2D2A6E 100%)" }}
+        style={{ background: "linear-gradient(120deg, #0B2A5E 0%, #134386 50%, #0B2A5E 100%)" }}
       >
         <div className="bg-grid-faint pointer-events-none absolute inset-0 opacity-[0.05]" />
         <div className="container-x relative">
@@ -491,7 +491,7 @@ export default function Home() {
       </section>
 
       {/* ═════════ CONTACT ═════════ */}
-      <section id="contact" className="bg-[#F6F5FC] py-20 lg:py-28">
+      <section id="contact" className="bg-[#F3F6FB] py-20 lg:py-28">
         <div className="container-x">
           <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
             <Reveal>
@@ -505,7 +505,7 @@ export default function Home() {
                 {["Direct line to the people doing the work", "No commitment. Start with a free scoping call", "A response within one business day"].map(
                   (t) => (
                     <li key={t} className="flex items-start gap-3 text-sm font-medium text-ink-900">
-                      <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-signal-amber/20 text-[#b97800]">
+                      <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-signal-amber/20 text-[#9C6204]">
                         <Check size={12} strokeWidth={3} />
                       </span>
                       {t}
@@ -520,12 +520,12 @@ export default function Home() {
                   { icon: Mail, label: "Email", content: <a href="mailto:hr@servasys.com" className="font-semibold text-ink-900 hover:text-ink-600">hr@servasys.com</a> },
                   { icon: Globe, label: "Web", content: <a href="https://www.servasys.com" className="font-semibold text-ink-900 hover:text-ink-600">www.servasys.com</a> },
                 ].map((row) => (
-                  <div key={row.label} className="flex items-start gap-4 rounded-xl border border-[#ECEBF5] border-l-4 border-l-signal-amber bg-white p-5 text-sm text-gray-600">
+                  <div key={row.label} className="flex items-start gap-4 rounded-xl border border-[#E4EAF4] border-l-4 border-l-signal-amber bg-white p-5 text-sm text-gray-600">
                     <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-ink-700/[0.07] text-ink-700">
                       <row.icon size={18} />
                     </span>
                     <div>
-                      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#b97800]">{row.label}</p>
+                      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#9C6204]">{row.label}</p>
                       <p className="mt-1 leading-relaxed">{row.content}</p>
                     </div>
                   </div>

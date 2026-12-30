@@ -10,13 +10,13 @@ const config: Config = {
     extend: {
       colors: {
         ink: {
-          900: "#171340",
-          800: "#211C4D",
-          700: "#2D2A6E",
-          600: "#3D3894",
+          900: "#050F2B",
+          800: "#0A1D47",
+          700: "#0B2A5E",
+          600: "#134386",
         },
         signal: {
-          amber: "#F5A623",
+          amber: "#E9A825",
           coral: "#FF6B57",
         },
         // Timesheet Splitter tool (/Timesheet) — cream/rust palette, isolated
@@ -45,8 +45,8 @@ const config: Config = {
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
         pulseGlow: {
-          "0%, 100%": { boxShadow: "0 0 20px rgba(245, 166, 35, 0.25)" },
-          "50%": { boxShadow: "0 0 40px rgba(245, 166, 35, 0.55), 0 0 60px rgba(45, 42, 110, 0.3)" },
+          "0%, 100%": { boxShadow: "0 0 20px rgba(233, 168, 37, 0.25)" },
+          "50%": { boxShadow: "0 0 40px rgba(233, 168, 37, 0.55), 0 0 60px rgba(11, 42, 94, 0.3)" },
         },
       },
       backdropBlur: {

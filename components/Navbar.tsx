@@ -62,7 +62,7 @@ export default function Navbar() {
       {/* Main nav */}
       <nav
         className={`bg-white/95 backdrop-blur transition-shadow duration-300 ${
-          scrolled ? "shadow-[0_4px_24px_rgba(23,19,64,0.08)]" : "border-b border-gray-100"
+          scrolled ? "shadow-[0_4px_24px_rgba(5, 15, 43,0.08)]" : "border-b border-gray-100"
         }`}
         aria-label="Main"
       >

@@ -12,7 +12,7 @@ const INTERESTS = [
 ];
 
 const fieldClass =
-  "w-full rounded-lg border border-[#E4E3F0] bg-white px-4 py-3 text-sm text-ink-900 placeholder:text-gray-400 transition focus:border-signal-amber focus:outline-none focus:ring-2 focus:ring-signal-amber/30";
+  "w-full rounded-lg border border-[#DAE3F0] bg-white px-4 py-3 text-sm text-ink-900 placeholder:text-gray-400 transition focus:border-signal-amber focus:outline-none focus:ring-2 focus:ring-signal-amber/30";
 const labelClass = "mb-2 block text-xs font-semibold uppercase tracking-wide text-gray-600";
 
 /* No backend: submitting opens the visitor's email client addressed to hr@servasys.com. */
@@ -34,7 +34,7 @@ export default function ContactForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-2xl border border-[#ECEBF5] bg-white p-6 sm:p-8 shadow-[0_8px_40px_rgba(23,19,64,0.07)]">
+    <form onSubmit={handleSubmit} className="rounded-2xl border border-[#E4EAF4] bg-white p-6 sm:p-8 shadow-[0_8px_40px_rgba(5, 15, 43,0.07)]">
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="cf-name" className={labelClass}>Name</label>
