@@ -2,17 +2,17 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Serva Systems LLC | Technology Systems, Engineered to Serve",
+  title: "Serva Systems INC | IT Staffing & Software Development",
   description:
-    "Serva Systems LLC is a newly founded technology partner delivering software development, cloud engineering, and IT systems consulting built around your business.",
+    "Serva Systems INC is an IT staffing and software development company in Rock Hill, SC. Vetted engineers, contract-to-hire and direct placements, and custom software built end to end.",
   keywords:
-    "software development, cloud engineering, IT systems consulting, staff augmentation, Rock Hill SC, technology partner",
-  authors: [{ name: "Serva Systems LLC" }],
+    "IT staffing, staff augmentation, contract-to-hire, direct hire, software development, cloud and DevOps, QA automation, Rock Hill SC",
+  authors: [{ name: "Serva Systems INC" }],
   openGraph: {
-    title: "Serva Systems LLC | Technology Systems, Engineered to Serve",
-    description: "A newly founded technology partner built around your business.",
+    title: "Serva Systems INC | IT Staffing & Software Development",
+    description: "Talent that ships. Software that lasts.",
     url: "https://servasys.com",
-    siteName: "Serva Systems LLC",
+    siteName: "Serva Systems INC",
     type: "website",
   },
 };

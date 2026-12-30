@@ -1,79 +1,89 @@
-import { Logo } from "./Navbar";
+import { ArrowRight, Mail, MapPin } from "lucide-react";
+import { BrandLockup } from "./Logo";
+
+const services = ["Contract Staffing", "Contract-to-Hire", "Direct Hire", "Custom Software Development", "Cloud & DevOps", "QA & Test Automation"];
+const company = [
+  { label: "Services", href: "#services" },
+  { label: "How We Work", href: "#process" },
+  { label: "Industries", href: "#industries" },
+  { label: "Why Serva", href: "#why" },
+  { label: "Careers", href: "#careers" },
+  { label: "Contact", href: "#contact" },
+];
 
 export default function Footer() {
   return (
-    <footer style={{ backgroundColor: "#171340" }} className="text-white pt-16">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 pb-12">
+    <footer className="bg-ink-900 text-white">
+      <div className="container-x pt-16">
+        <div className="grid grid-cols-1 gap-10 pb-12 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
           {/* Brand */}
           <div className="flex flex-col gap-5">
-            <div className="flex items-center gap-3">
-              <Logo />
-              <div>
-                <div className="text-white font-black text-base leading-tight tracking-tight">SERVA</div>
-                <div className="font-semibold text-[9px] tracking-[0.15em] uppercase leading-tight" style={{ color: "#F5A623" }}>Systems LLC</div>
-              </div>
-            </div>
-            <p className="text-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.65)" }}>
-              A newly founded technology partner. Systems, engineered to serve.
+            <a href="#top" aria-label="Serva Systems INC home" className="w-fit">
+              <BrandLockup dark height={72} />
+            </a>
+            <p className="max-w-xs text-sm leading-relaxed text-white/60">
+              IT staffing and software development. Vetted people, well-built software, and a team that stays accountable to the result.
             </p>
-            <div className="flex gap-4 mt-1">
-              <a href="#" aria-label="LinkedIn" className="transition-opacity hover:opacity-80">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <rect width="24" height="24" rx="4" fill="#0077B5" />
-                  <path d="M7.5 9.5h-2v7h2v-7zm-1-3a1.15 1.15 0 1 0 0 2.3A1.15 1.15 0 0 0 6.5 6.5zM16.5 9.3c-1.4 0-2.1.6-2.5 1.1V9.5h-2v7h2v-3.8c0-.9.2-2.1 1.5-2.1s1.5 1.1 1.5 2v3.9h2v-4.1c0-2.4-1.2-3.1-2.5-3.1z" fill="white" />
-                </svg>
-              </a>
-            </div>
+            <address className="not-italic space-y-2 text-sm text-white/60">
+              <p className="flex items-start gap-2">
+                <MapPin size={15} className="mt-0.5 flex-shrink-0 text-signal-amber" />
+                <span>
+                  331 E Main Street, Suite 200
+                  <br />
+                  Rock Hill, SC 29730
+                </span>
+              </p>
+              <p className="flex items-center gap-2">
+                <Mail size={15} className="flex-shrink-0 text-signal-amber" />
+                <a href="mailto:hr@servasys.com" className="transition-colors hover:text-white">hr@servasys.com</a>
+              </p>
+            </address>
           </div>
 
-          {/* Navigate */}
+          {/* Services */}
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-widest mb-5" style={{ color: "#F5A623" }}>
-              Navigate
-            </h3>
+            <h3 className="mb-5 text-sm font-semibold uppercase tracking-widest text-signal-amber">Services</h3>
             <ul className="space-y-3">
-              {[
-                { label: "Services", href: "#services" },
-                { label: "About", href: "#about" },
-                { label: "Why Serva Systems", href: "#why" },
-                { label: "Contact", href: "#contact" },
-              ].map((item) => (
-                <li key={item.label}>
-                  <a href={item.href} className="text-sm transition-colors hover:text-white" style={{ color: "rgba(255,255,255,0.6)" }}>
-                    {item.label}
-                  </a>
+              {services.map((s) => (
+                <li key={s}>
+                  <a href="#services" className="text-sm text-white/60 transition-colors hover:text-white">{s}</a>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Contact */}
+          {/* Company */}
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-widest mb-5" style={{ color: "#F5A623" }}>
-              Contact
-            </h3>
-            <address className="not-italic text-sm space-y-1" style={{ color: "rgba(255,255,255,0.6)" }}>
-              <p>331 E Main Street, Suite 200</p>
-              <p>Rock Hill, SC 29730</p>
-              <p className="mt-2">
-                <a href="mailto:hr@servasys.com" className="hover:text-white transition-colors">hr@servasys.com</a>
-              </p>
-            </address>
+            <h3 className="mb-5 text-sm font-semibold uppercase tracking-widest text-signal-amber">Company</h3>
+            <ul className="space-y-3">
+              {company.map((c) => (
+                <li key={c.label}>
+                  <a href={c.href} className="text-sm text-white/60 transition-colors hover:text-white">{c.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* CTA card */}
+          <div className="flex flex-col gap-4 rounded-2xl bg-ink-700 p-6">
+            <h3 className="text-lg font-bold leading-snug">Ready to build your team?</h3>
+            <p className="text-sm text-white/60">Tell us what you need. We&apos;ll come back with a plan, not a pitch.</p>
+            <a
+              href="#contact"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-signal-amber px-5 py-2.5 text-sm font-bold text-ink-900 transition-opacity hover:opacity-90"
+            >
+              Get in Touch <ArrowRight size={14} />
+            </a>
+            <p className="text-xs text-white/50">
+              or email{" "}
+              <a href="mailto:hr@servasys.com" className="underline transition-colors hover:text-white">hr@servasys.com</a>
+            </p>
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div
-          className="border-t py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs"
-          style={{ borderColor: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.4)" }}
-        >
-          <p>&copy; {new Date().getFullYear()} Serva Systems LLC. All rights reserved.</p>
-          <div className="flex gap-4">
-            <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
-            <span style={{ color: "rgba(255,255,255,0.2)" }}>|</span>
-            <a href="#" className="hover:text-white transition-colors">Terms</a>
-          </div>
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-white/10 py-6 text-xs text-white/40 sm:flex-row">
+          <p>&copy; {new Date().getFullYear()} Serva Systems INC. All rights reserved.</p>
+          <p>www.servasys.com</p>
         </div>
       </div>
     </footer>

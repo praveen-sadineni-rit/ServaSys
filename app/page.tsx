@@ -1,454 +1,540 @@
-"use client";
-
-import { useState, useEffect, useRef } from "react";
-import Navbar, { Logo } from "@/components/Navbar";
+import {
+  ArrowRight,
+  BadgeCheck,
+  Briefcase,
+  CalendarCheck,
+  Check,
+  Cloud,
+  Code2,
+  FileSearch,
+  Handshake,
+  LifeBuoy,
+  Lock,
+  Mail,
+  MapPin,
+  MessageSquare,
+  Rocket,
+  ShieldCheck,
+  SlidersHorizontal,
+  TestTubes,
+  UserCheck,
+  UserPlus,
+  Users,
+  Globe,
+} from "lucide-react";
+import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import Reveal from "@/components/Reveal";
+import HeroVisual from "@/components/HeroVisual";
+import HolidayBanner from "@/components/HolidayBanner";
+import ContactForm from "@/components/ContactForm";
 
-/* ── Hero announcement banner ──
-   Auto-detects US federal holidays by date (see FEDERAL_HOLIDAYS below) and shows
-   the matching message on the day itself, hiding automatically the next day.
-   To run a manual/custom promo instead (overrides the holiday check), set
-   MANUAL_ANNOUNCEMENT.active to true and fill in the fields. */
-const MANUAL_ANNOUNCEMENT: { active: boolean; message: string; subMessage: string; background: string } = {
-  active: false,
-  message: "",
-  subMessage: "",
-  background: "linear-gradient(90deg, #B22234, #2D2A6E)",
-};
+/* ───────────────────────── DATA ───────────────────────── */
 
-/* Nth weekday of a month, e.g. 3rd Monday of January. weekday: 0=Sun..6=Sat, n: 1-based */
-function nthWeekdayOfMonth(year: number, month: number, weekday: number, n: number): Date {
-  const first = new Date(year, month, 1);
-  const offset = (weekday - first.getDay() + 7) % 7;
-  return new Date(year, month, 1 + offset + (n - 1) * 7);
-}
+const heroPoints = ["Vetted before presented", "Fixed-scope pricing", "NDA within 24 hours", "Founder-led"];
 
-/* Last weekday of a month, e.g. last Monday of May */
-function lastWeekdayOfMonth(year: number, month: number, weekday: number): Date {
-  const lastDay = new Date(year, month + 1, 0);
-  const offset = (lastDay.getDay() - weekday + 7) % 7;
-  return new Date(year, month, lastDay.getDate() - offset);
-}
+const stackChips = [
+  "Java", "React", ".NET", "Node.js", "Python", "AWS", "Azure", "Google Cloud", "DevOps", "QA Automation",
+  "Data Engineering", "Mobile", "API Development", "Cloud Migration", "AI / ML", "Project Management",
+];
 
-type Holiday = {
-  name: string;
-  message: string;
-  subMessage: string;
-  background: string;
-  getDate: (year: number) => Date;
-};
-
-/* All 11 US federal holidays, with accurate floating-date rules baked in */
-const FEDERAL_HOLIDAYS: Holiday[] = [
+const pillars = [
   {
-    name: "New Year's Day",
-    message: "🎉 Happy New Year from Serva Systems LLC",
-    subMessage: "wishing you a year of growth, innovation, and success 🎊",
-    background: "linear-gradient(90deg, #6d28d9, #2D2A6E)",
-    getDate: (y) => new Date(y, 0, 1),
+    icon: Users,
+    tag: "Staffing",
+    title: "Hire the right people, fast.",
+    desc: "Senior engineers and IT professionals, screened for skills and for fit, so the person you meet is the person who shows up.",
+    points: ["Contract staffing for project-based needs", "Contract-to-hire to evaluate on the job", "Direct hire for permanent roles", "Dedicated teams that scale with you"],
+    cta: "Hire talent",
+    subject: "staffing",
   },
   {
-    name: "Martin Luther King Jr. Day",
-    message: "✊🏾 Honoring Martin Luther King Jr. Day",
-    subMessage: "celebrating his legacy of equality, justice, and service",
-    background: "linear-gradient(90deg, #2D2A6E, #F5A623)",
-    getDate: (y) => nthWeekdayOfMonth(y, 0, 1, 3),
-  },
-  {
-    name: "Presidents Day",
-    message: "🇺🇸 Happy Presidents Day from Serva Systems LLC",
-    subMessage: "honoring the leadership and legacy of our nation's presidents",
-    background: "linear-gradient(90deg, #B22234, #2D2A6E)",
-    getDate: (y) => nthWeekdayOfMonth(y, 1, 1, 3),
-  },
-  {
-    name: "Memorial Day",
-    message: "🎖️ Honoring Memorial Day",
-    subMessage: "remembering and honoring those who made the ultimate sacrifice",
-    background: "linear-gradient(90deg, #171340, #B22234)",
-    getDate: (y) => lastWeekdayOfMonth(y, 4, 1),
-  },
-  {
-    name: "Juneteenth",
-    message: "✊🏿 Happy Juneteenth",
-    subMessage: "celebrating freedom, resilience, and progress",
-    background: "linear-gradient(90deg, #b45309, #2D2A6E)",
-    getDate: (y) => new Date(y, 5, 19),
-  },
-  {
-    name: "Independence Day",
-    message: "🎆 Happy Independence Day from Serva Systems LLC",
-    subMessage: "celebrating freedom, innovation, and the people who build the future 🇺🇸",
-    background: "linear-gradient(90deg, #B22234, #2D2A6E)",
-    getDate: (y) => new Date(y, 6, 4),
-  },
-  {
-    name: "Labor Day",
-    message: "🛠️ Happy Labor Day from Serva Systems LLC",
-    subMessage: "celebrating the hard work and dedication of teams everywhere",
-    background: "linear-gradient(90deg, #F5A623, #2D2A6E)",
-    getDate: (y) => nthWeekdayOfMonth(y, 8, 1, 1),
-  },
-  {
-    name: "Columbus Day",
-    message: "🧭 Happy Columbus Day",
-    subMessage: "marking a moment in the history of exploration",
-    background: "linear-gradient(90deg, #7c3aed, #2D2A6E)",
-    getDate: (y) => nthWeekdayOfMonth(y, 9, 1, 2),
-  },
-  {
-    name: "Veterans Day",
-    message: "🎖️ Honoring Veterans Day",
-    subMessage: "thank you to all who served",
-    background: "linear-gradient(90deg, #171340, #B22234)",
-    getDate: (y) => new Date(y, 10, 11),
-  },
-  {
-    name: "Thanksgiving Day",
-    message: "🦃 Happy Thanksgiving from Serva Systems LLC",
-    subMessage: "grateful for our clients, partners, and team",
-    background: "linear-gradient(90deg, #b45309, #F5A623)",
-    getDate: (y) => nthWeekdayOfMonth(y, 10, 4, 4),
-  },
-  {
-    name: "Christmas Day",
-    message: "🎄 Merry Christmas from Serva Systems LLC",
-    subMessage: "wishing you joy, peace, and prosperity this holiday season",
-    background: "linear-gradient(90deg, #b91c1c, #F5A623)",
-    getDate: (y) => new Date(y, 11, 25),
+    icon: Code2,
+    tag: "Development",
+    title: "Build software that lasts.",
+    desc: "Custom products built end to end by a team that cares how it performs a year from now, not just on launch day.",
+    points: ["Discovery, design and architecture", "Web, mobile and API development", "Cloud, DevOps and automation", "QA, launch and post-launch support"],
+    cta: "Start a project",
+    subject: "development",
   },
 ];
 
-function isSameCalendarDay(a: Date, b: Date): boolean {
-  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-}
+const services = [
+  {
+    icon: Briefcase,
+    title: "Contract Staffing",
+    desc: "Vetted engineers and IT professionals for project-based work. Ramp up quickly, scale down just as easily.",
+    tags: ["Developers", "QA", "DevOps", "Data"],
+  },
+  {
+    icon: Handshake,
+    title: "Contract-to-Hire",
+    desc: "See the work before you commit. Evaluate a candidate on the job, then convert with a clear, fair path.",
+    tags: ["Low risk", "Flexible", "Fast start"],
+  },
+  {
+    icon: UserCheck,
+    title: "Direct Hire",
+    desc: "Permanent placements for the roles you can't afford to get wrong. Sourced, screened and presented with context.",
+    tags: ["Permanent", "Leadership", "Specialists"],
+  },
+  {
+    icon: Code2,
+    title: "Custom Software Development",
+    desc: "Web apps, mobile products and APIs, architected to scale and designed to be maintained.",
+    tags: ["React", "Node.js", "Java", ".NET", "Python"],
+  },
+  {
+    icon: Cloud,
+    title: "Cloud & DevOps",
+    desc: "Cloud architecture, migration, CI/CD and monitoring across AWS, Azure and Google Cloud.",
+    tags: ["AWS", "Azure", "GCP", "CI/CD"],
+  },
+  {
+    icon: TestTubes,
+    title: "QA & Test Automation",
+    desc: "Manual and automated testing woven into your delivery pipeline, so you ship with confidence.",
+    tags: ["Automation", "API testing", "Performance"],
+  },
+];
 
-function getTodaysHolidayAnnouncement(): { active: boolean; message: string; subMessage: string; background: string } {
-  if (MANUAL_ANNOUNCEMENT.active) return MANUAL_ANNOUNCEMENT;
-  const today = new Date();
-  const holiday = FEDERAL_HOLIDAYS.find((h) => isSameCalendarDay(h.getDate(today.getFullYear()), today));
-  if (!holiday) return { active: false, message: "", subMessage: "", background: "" };
-  return { active: true, message: holiday.message, subMessage: holiday.subMessage, background: holiday.background };
-}
+const steps = [
+  { icon: MessageSquare, title: "Talk", desc: "A free scoping call to understand your goals, stack, timeline and budget. No commitment required." },
+  { icon: FileSearch, title: "Match or Plan", desc: "We shortlist vetted candidates or scope a build with clear deliverables and transparent pricing." },
+  { icon: Rocket, title: "Deliver", desc: "Engineers onboard to your tools, or our team ships in sprints with regular demos you can see." },
+  { icon: LifeBuoy, title: "Support", desc: "Check-ins and post-launch support keep the result compounding long after go-live." },
+];
 
-/* ── Scroll reveal ── */
-function useReveal() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting) { setVisible(true); obs.disconnect(); } },
-      { threshold: 0.12 }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-  return { ref, visible };
-}
+const industries = [
+  "Financial Services", "Healthcare", "E-Commerce & Retail", "Manufacturing", "Government & Public Sector", "Education",
+  "Logistics & Supply Chain", "Energy & Utilities", "Insurance", "Telecommunications", "Real Estate", "Non-Profit",
+];
 
-function Reveal({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
-  const { ref, visible } = useReveal();
+const commitments = [
+  { icon: BadgeCheck, title: "Vetted before presented", desc: "Every candidate is screened for skills, background and fit before you ever see a résumé. No filler profiles." },
+  { icon: SlidersHorizontal, title: "Transparent by design", desc: "Clear scope, clear pricing and regular updates. You always know where things stand and what it costs." },
+  { icon: UserCheck, title: "Founder-led", desc: "You deal directly with the people who run Serva Systems. No hand-offs, no rotating account managers." },
+  { icon: CalendarCheck, title: "Fast, direct communication", desc: "Quick responses and a single point of contact, so decisions take days instead of committee cycles." },
+  { icon: Lock, title: "NDA within 24 hours", desc: "Confidentiality agreements signed at the start. Your ideas and your data are protected from day one." },
+  { icon: ShieldCheck, title: "Flexible engagement", desc: "Contract, contract-to-hire, direct hire or a fixed-scope build. Choose the model that fits, change it when you need to." },
+];
+
+const vetting = ["Identity & credentials verified", "Technical screening, not just a résumé review", "Background & reference checks", "Communication and culture fit"];
+
+/* ───────────────────────── SMALL PIECES ───────────────────────── */
+
+function SectionHeading({
+  eyebrow,
+  title,
+  desc,
+  dark = false,
+  center = false,
+}: {
+  eyebrow: string;
+  title: React.ReactNode;
+  desc?: string;
+  dark?: boolean;
+  center?: boolean;
+}) {
   return (
-    <div
-      ref={ref}
-      className={className}
-      style={{
-        opacity: visible ? 1 : 0,
-        transform: visible ? "translateY(0)" : "translateY(28px)",
-        transition: `opacity 0.7s ease ${delay}s, transform 0.7s ease ${delay}s`,
-      }}
-    >
-      {children}
+    <div className={`max-w-2xl ${center ? "mx-auto text-center" : ""}`}>
+      <p className={`eyebrow ${dark ? "" : "eyebrow-ink"}`}>{eyebrow}</p>
+      <h2 className={`mt-4 text-3xl font-black leading-tight tracking-tight sm:text-4xl lg:text-[2.75rem] ${dark ? "text-white" : "text-ink-900"}`}>
+        {title}
+      </h2>
+      {desc && <p className={`mt-5 text-base leading-relaxed sm:text-lg ${dark ? "text-white/65" : "text-gray-600"}`}>{desc}</p>}
     </div>
   );
 }
 
-const ArrowRight = ({ size = 16 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-    <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
+function ChipRow({ items, reverse = false }: { items: string[]; reverse?: boolean }) {
+  return (
+    <div className={`marquee-track ${reverse ? "marquee-reverse" : "marquee-chips"}`}>
+      {[0, 1].map((dup) => (
+        <div key={dup} className="flex flex-shrink-0 items-center gap-3 pr-3">
+          {items.map((item) => (
+            <span
+              key={`${dup}-${item}`}
+              className="whitespace-nowrap rounded-full border border-[#E4E3F0] bg-white px-5 py-2.5 text-sm font-semibold text-ink-700"
+            >
+              {item}
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
 
-const CheckIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" className="flex-shrink-0 mt-0.5">
-    <path d="M20 6L9 17L4 12" stroke="#F5A623" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
-/* ── DATA ── */
-const services = [
-  {
-    icon: (
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-        <path d="M16 18L22 12L16 6M8 6L2 12L8 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-    title: "Software Development",
-    desc: "Custom web, mobile, and API engineering built on modern, maintainable foundations, sized to fit a startup budget or an enterprise roadmap.",
-  },
-  {
-    icon: (
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-        <path d="M17 16a4 4 0 000-8 5 5 0 00-9.6-1.5A4.5 4.5 0 007 16h10z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-    title: "Cloud & DevOps",
-    desc: "Cloud architecture, migration, and CI/CD automation across AWS, Azure, and GCP, so your infrastructure scales as fast as your business.",
-  },
-  {
-    icon: (
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-        <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2" />
-        <path d="M12 2v4M12 18v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M2 12h4M18 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      </svg>
-    ),
-    title: "IT Systems Consulting",
-    desc: "Architecture reviews, systems integration, and legacy modernization guided by engineers who've been in the trenches, not just the slide deck.",
-  },
-  {
-    icon: (
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-        <path d="M17 21V19C17 16.79 15.21 15 13 15H5C2.79 15 1 16.79 1 19V21M23 21V19C23 17.13 21.65 15.57 20 15.13M16 3.13C17.66 3.58 19 5.14 19 7C19 8.86 17.66 10.42 16 10.87M9 11C11.21 11 13 9.21 13 7C13 4.79 11.21 3 9 3C6.79 3 5 4.79 5 7C5 9.21 6.79 11 9 11Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-    title: "Staff Augmentation",
-    desc: "Vetted senior engineers who plug directly into your team, on your tools and your timeline, with no long-term lock-in required.",
-  },
-];
-
-const whyUs = [
-  { title: "Founder-led, not farmed out", desc: "You work directly with the people who founded Serva Systems, not a rotating account manager." },
-  { title: "Transparent, fixed-scope pricing", desc: "You'll know the cost and timeline before we start. No surprise invoices, no scope creep." },
-  { title: "Small by design, fast by default", desc: "Being newly founded means no bureaucracy. Decisions happen in days, not committee cycles." },
-  { title: "Modern stack from day one", desc: "No legacy baggage to maintain. Every engagement starts with current, well-supported technology." },
-];
+/* ───────────────────────── PAGE ───────────────────────── */
 
 export default function Home() {
-  const [formStatus, setFormStatus] = useState<"idle" | "sent">("idle");
-  const [form, setForm] = useState({ name: "", email: "", message: "" });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const subject = encodeURIComponent(`New inquiry from ${form.name || "website"}`);
-    const body = encodeURIComponent(`${form.message}\n\nFrom: ${form.name} (${form.email})`);
-    window.location.href = `mailto:hr@servasys.com?subject=${subject}&body=${body}`;
-    setFormStatus("sent");
-  };
-
-  // Computed client-side (not at build time) so the banner reflects the visitor's actual date,
-  // since this page is statically generated and wouldn't otherwise re-check the date per visit.
-  const [announcement, setAnnouncement] = useState<{ active: boolean; message: string; subMessage: string; background: string }>({
-    active: false, message: "", subMessage: "", background: "",
-  });
-  useEffect(() => {
-    setAnnouncement(getTodaysHolidayAnnouncement());
-  }, []);
-
   return (
     <div id="top">
       <Navbar />
 
-      {/* ── Hero ── */}
-      <section className="relative overflow-hidden" style={{ background: "linear-gradient(135deg, #171340 0%, #2D2A6E 55%, #211C4D 100%)" }}>
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute w-96 h-96 rounded-full bg-[#F5A623]/10 blur-3xl -top-20 -right-20 animate-float-slow" />
-          <div className="absolute w-72 h-72 rounded-full bg-[#4338CA]/30 blur-3xl bottom-0 left-0 animate-float" />
+      {/* ═════════ HERO ═════════ */}
+      <section
+        className="relative overflow-hidden text-white"
+        style={{ background: "linear-gradient(135deg, #120F36 0%, #2D2A6E 55%, #1E1A52 100%)" }}
+      >
+        <div className="pointer-events-none absolute inset-0">
+          <div className="bg-grid-faint absolute inset-0 opacity-[0.04]" />
+          <div className="absolute -right-32 -top-32 h-[520px] w-[520px] rounded-full bg-signal-amber/10 blur-3xl" />
+          <div className="absolute -bottom-40 -left-32 h-[480px] w-[480px] rounded-full bg-[#4338CA]/30 blur-3xl" />
         </div>
 
-        {/* Holiday announcement banner — auto-detected client-side, see getTodaysHolidayAnnouncement() above */}
-        {announcement.active && (
-          <div className="relative overflow-hidden border-b border-white/10" style={{ background: announcement.background }}>
-            <div className="marquee-track marquee-slow py-2">
-              {Array.from({ length: 2 }).map((_, i) => (
-                <div key={i} className="flex items-center flex-shrink-0">
-                  {Array.from({ length: 6 }).map((_, j) => (
-                    <span key={j} className="flex items-center gap-2 px-8 text-white text-xs font-semibold tracking-wide whitespace-nowrap">
-                      {announcement.message}
-                      <span className="text-white/50">&middot;</span>
-                      {announcement.subMessage}
+        <HolidayBanner />
+
+        <div className="container-x relative grid items-center gap-14 pb-20 pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:pb-28 lg:pt-20">
+          <div>
+            <Reveal>
+              <p className="eyebrow">Staffing · Development · Delivery</p>
+            </Reveal>
+            <Reveal delay={0.08}>
+              <h1 className="mt-6 text-[2rem] font-black leading-[1.08] tracking-tight min-[420px]:text-4xl sm:text-5xl lg:text-[2.6rem] xl:text-[3.1rem]">
+                Talent that ships.
+                <br />
+                <span className="text-signal-amber">Software that lasts.</span>
+              </h1>
+            </Reveal>
+            <Reveal delay={0.16}>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/70">
+                Serva Systems is a staffing and software development company. We place vetted engineers on your team and
+                build custom software for businesses that need to move fast and get it right.
+              </p>
+            </Reveal>
+            <Reveal delay={0.24}>
+              <div className="mt-9 flex flex-col gap-4 sm:flex-row">
+                <a href="#contact" className="btn-primary justify-center">
+                  Hire Talent <ArrowRight size={16} />
+                </a>
+                <a href="#services" className="btn-outline-white justify-center">
+                  See What We Do
+                </a>
+              </div>
+            </Reveal>
+            <Reveal delay={0.32}>
+              <ul className="mt-10 grid max-w-xl grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
+                {heroPoints.map((p) => (
+                  <li key={p} className="flex items-center gap-2.5 text-sm font-medium text-white/80">
+                    <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-signal-amber/20 text-signal-amber">
+                      <Check size={12} strokeWidth={3} />
                     </span>
-                  ))}
-                </div>
-              ))}
-            </div>
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
           </div>
-        )}
-
-        <div className="relative max-w-5xl mx-auto px-6 lg:px-10 pt-20 pb-24 text-center">
-          <Reveal>
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest" style={{ background: "rgba(245,166,35,0.15)", color: "#F5A623", border: "1px solid rgba(245,166,35,0.3)" }}>
-              Newly Founded &middot; Rock Hill, SC
-            </span>
-          </Reveal>
-
-          <Reveal delay={0.1}>
-            <h1 className="mt-8 text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-tight tracking-tight">
-              Technology Systems,<br />Engineered to <span style={{ color: "#F5A623" }}>Serve</span>.
-            </h1>
-          </Reveal>
 
           <Reveal delay={0.2}>
-            <p className="mt-6 text-lg text-white/70 max-w-2xl mx-auto leading-relaxed">
-              Serva Systems LLC is a newly founded technology partner delivering software development,
-              cloud engineering, and IT systems consulting, built around your business, not the other way around.
-            </p>
+            <HeroVisual />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ═════════ ROLES & STACKS STRIP ═════════ */}
+      <section aria-label="Roles and technologies" className="overflow-hidden border-b border-[#ECEBF5] bg-[#F6F5FC] py-6">
+        <ChipRow items={stackChips} />
+      </section>
+
+      {/* ═════════ TWO WAYS TO WORK ═════════ */}
+      <section id="about" className="bg-white py-20 lg:py-28">
+        <div className="container-x">
+          <Reveal>
+            <SectionHeading
+              eyebrow="Two ways to work with us"
+              title={<>One partner for the people <span className="text-ink-600">and</span> the product.</>}
+              desc="Whether you need to add talent to your team or hand us the whole build, you get the same standards: vetted people, clear scope and straight answers."
+            />
           </Reveal>
 
-          <Reveal delay={0.3}>
-            <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <a href="#contact" className="btn-primary">
-                Start a Conversation <ArrowRight />
-              </a>
-              <a href="#services" className="btn-outline-white">
-                See What We Do
-              </a>
+          <div className="mt-14 grid gap-6 lg:grid-cols-2">
+            {pillars.map((p, i) => (
+              <Reveal key={p.tag} delay={i * 0.1}>
+                <div
+                  className="group relative h-full overflow-hidden rounded-3xl p-8 text-white sm:p-10"
+                  style={{ background: i === 0 ? "linear-gradient(145deg,#2D2A6E,#171340)" : "linear-gradient(145deg,#3D3894,#211C4D)" }}
+                >
+                  <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-signal-amber/10 blur-2xl transition-opacity duration-500 group-hover:opacity-100" />
+                  <div className="relative">
+                    <div className="flex items-center justify-between">
+                      <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-signal-amber/15 text-signal-amber">
+                        <p.icon size={24} />
+                      </span>
+                      <span className="text-xs font-bold uppercase tracking-[0.2em] text-signal-amber">{p.tag}</span>
+                    </div>
+                    <h3 className="mt-8 text-2xl font-black tracking-tight sm:text-3xl">{p.title}</h3>
+                    <p className="mt-3 text-white/65">{p.desc}</p>
+                    <ul className="mt-7 space-y-3">
+                      {p.points.map((pt) => (
+                        <li key={pt} className="flex items-start gap-3 text-sm text-white/85">
+                          <Check size={16} className="mt-0.5 flex-shrink-0 text-signal-amber" strokeWidth={3} />
+                          {pt}
+                        </li>
+                      ))}
+                    </ul>
+                    <a href="#contact" className="mt-9 inline-flex items-center gap-2 text-sm font-bold text-signal-amber transition-all hover:gap-3">
+                      {p.cta} <ArrowRight size={16} />
+                    </a>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═════════ SERVICES ═════════ */}
+      <section id="services" className="bg-[#F6F5FC] py-20 lg:py-28">
+        <div className="container-x">
+          <Reveal>
+            <SectionHeading
+              eyebrow="What we do"
+              title={<>Six ways we help you build what&apos;s next.</>}
+              desc="From the right engineer on your team to a finished product in your customers' hands."
+            />
+          </Reveal>
+
+          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {services.map((s, i) => (
+              <Reveal key={s.title} delay={(i % 3) * 0.08}>
+                <article className="group relative h-full overflow-hidden rounded-2xl border border-[#ECEBF5] bg-white p-7 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_16px_48px_rgba(23,19,64,0.10)]">
+                  <span className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-signal-amber transition-transform duration-300 group-hover:scale-x-100" />
+                  <div className="flex items-start justify-between">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-ink-700/[0.07] text-ink-700 transition-colors duration-300 group-hover:bg-ink-700 group-hover:text-white">
+                      <s.icon size={24} />
+                    </span>
+                    <span className="text-sm font-black tabular-nums text-ink-700/15">{String(i + 1).padStart(2, "0")}</span>
+                  </div>
+                  <h3 className="mt-6 text-lg font-bold text-ink-900">{s.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-gray-600">{s.desc}</p>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {s.tags.map((t) => (
+                      <span key={t} className="rounded-md bg-[#F1F0FA] px-2.5 py-1 text-[11px] font-semibold text-ink-600">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═════════ PROCESS ═════════ */}
+      <section id="process" className="bg-white py-20 lg:py-28">
+        <div className="container-x">
+          <Reveal>
+            <SectionHeading
+              center
+              eyebrow="How we work"
+              title="From first call to real results."
+              desc="A simple, predictable process, so you always know what happens next."
+            />
+          </Reveal>
+
+          <div className="relative mt-16">
+            <div className="absolute left-[12.5%] right-[12.5%] top-7 hidden border-t-2 border-dashed border-ink-700/15 lg:block" />
+            <ol className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+              {steps.map((s, i) => (
+                <li key={s.title} className="relative text-center lg:px-2">
+                  <Reveal delay={i * 0.1}>
+                    <div className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-full border-2 border-ink-700 bg-white text-ink-700 shadow-[0_0_0_8px_#fff]">
+                      <s.icon size={22} />
+                      <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-signal-amber text-[11px] font-black text-ink-900">
+                        {i + 1}
+                      </span>
+                    </div>
+                    <h3 className="mt-6 text-lg font-bold text-ink-900">{s.title}</h3>
+                    <p className="mx-auto mt-2 max-w-[16rem] text-sm leading-relaxed text-gray-600">{s.desc}</p>
+                  </Reveal>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      {/* ═════════ INDUSTRIES ═════════ */}
+      <section id="industries" className="overflow-hidden bg-[#F6F5FC] py-20 lg:py-24">
+        <div className="container-x">
+          <Reveal>
+            <SectionHeading
+              eyebrow="Who we serve"
+              title={<>Every industry. <span className="text-ink-600">Every function.</span></>}
+              desc="We bring a delivery mindset to teams in regulated, fast-moving and established industries alike."
+            />
+          </Reveal>
+        </div>
+        <div className="mt-12 space-y-3">
+          <ChipRow items={industries} />
+          <ChipRow items={[...industries].reverse()} reverse />
+        </div>
+      </section>
+
+      {/* ═════════ WHY SERVA ═════════ */}
+      <section
+        id="why"
+        className="relative overflow-hidden py-20 text-white lg:py-28"
+        style={{ background: "linear-gradient(160deg, #171340 0%, #211C4D 60%, #2D2A6E 100%)" }}
+      >
+        <div className="pointer-events-none absolute inset-0">
+          <div className="bg-grid-faint absolute inset-0 opacity-[0.03]" />
+          <div className="absolute -right-24 top-10 h-[420px] w-[420px] rounded-full bg-signal-amber/10 blur-3xl" />
+        </div>
+
+        <div className="container-x relative">
+          <Reveal>
+            <SectionHeading
+              dark
+              eyebrow="Why Serva Systems"
+              title={<>Built to be easy to work with.</>}
+              desc="Six commitments we make to every client, and hold ourselves to."
+            />
+          </Reveal>
+
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {commitments.map((c, i) => (
+              <Reveal key={c.title} delay={(i % 3) * 0.08}>
+                <div className="h-full rounded-2xl border border-white/10 bg-white/[0.04] p-7 backdrop-blur-sm transition-colors duration-300 hover:border-signal-amber/40 hover:bg-white/[0.07]">
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-signal-amber/15 text-signal-amber">
+                      <c.icon size={22} />
+                    </span>
+                    <span className="text-sm font-black tabular-nums text-white/20">{String(i + 1).padStart(2, "0")}</span>
+                  </div>
+                  <h3 className="mt-5 text-lg font-bold">{c.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-white/60">{c.desc}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+
+          {/* Vetting pipeline */}
+          <Reveal delay={0.1}>
+            <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.04] p-7 sm:p-8">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
+                <h3 className="text-lg font-bold">How we vet every candidate</h3>
+                <p className="text-sm text-white/50">Four checks before a profile reaches you.</p>
+              </div>
+              <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {vetting.map((v, i) => (
+                  <li key={v} className="flex items-start gap-3 rounded-xl bg-white/[0.05] p-4">
+                    <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-signal-amber text-xs font-black text-ink-900">
+                      {i + 1}
+                    </span>
+                    <span className="text-sm font-medium leading-snug text-white/85">{v}</span>
+                  </li>
+                ))}
+              </ol>
             </div>
           </Reveal>
         </div>
       </section>
 
-      {/* ── About / Story ── */}
-      <section id="about" className="py-24 bg-white">
-        <div className="max-w-5xl mx-auto px-6 lg:px-10 text-center">
+      {/* ═════════ CAREERS ═════════ */}
+      <section id="careers" className="bg-white py-20 lg:py-24">
+        <div className="container-x">
           <Reveal>
-            <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: "#F5A623" }}>Our Story</p>
-            <h2 className="mt-4 text-3xl sm:text-4xl font-black" style={{ color: "#171340" }}>
-              Why We Started Serva Systems
-            </h2>
+            <div className="relative overflow-hidden rounded-3xl bg-[#F6F5FC] px-8 py-12 sm:px-12 lg:flex lg:items-center lg:justify-between lg:gap-10 lg:px-16">
+              <div className="pointer-events-none absolute -left-10 -top-10 h-44 w-44 rounded-full bg-signal-amber/20 blur-3xl" />
+              <div className="relative max-w-2xl">
+                <p className="eyebrow eyebrow-ink">For job seekers</p>
+                <h2 className="mt-4 text-3xl font-black leading-tight tracking-tight text-ink-900 sm:text-4xl">
+                  Looking for your next role?
+                </h2>
+                <p className="mt-4 text-gray-600">
+                  We&apos;re always interested in talented developers, QA engineers, DevOps and cloud specialists, and data
+                  professionals. Send us your résumé and tell us what you&apos;re looking for. We&apos;ll be in touch when a
+                  role fits.
+                </p>
+              </div>
+              <div className="relative mt-8 flex flex-col gap-3 sm:flex-row lg:mt-0 lg:flex-col">
+                <a
+                  href="mailto:hr@servasys.com?subject=Résumé%20submission"
+                  className="btn-ink justify-center"
+                >
+                  <UserPlus size={16} /> Send Your Résumé
+                </a>
+                <a href="mailto:hr@servasys.com" className="btn-ghost-ink justify-center">
+                  hr@servasys.com
+                </a>
+              </div>
+            </div>
           </Reveal>
-          <Reveal delay={0.1}>
-            <p className="mt-6 text-base sm:text-lg leading-relaxed" style={{ color: "#52546b" }}>
-              Serva Systems LLC was founded on a simple idea: technology partners should serve the business,
-              not the other way around. We&apos;re a brand-new company, and we&apos;re proud of it, it means no legacy
-              overhead, no inherited processes, and no reason to do things the way they&apos;ve always been done.
-              Just a small, senior team building software and systems the right way, from the very first client on.
+        </div>
+      </section>
+
+      {/* ═════════ CTA BAND ═════════ */}
+      <section
+        className="relative overflow-hidden py-16 text-center text-white"
+        style={{ background: "linear-gradient(120deg, #2D2A6E 0%, #3D3894 50%, #2D2A6E 100%)" }}
+      >
+        <div className="bg-grid-faint pointer-events-none absolute inset-0 opacity-[0.05]" />
+        <div className="container-x relative">
+          <Reveal>
+            <p className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl">
+              <span>Hire.</span>
+              <ArrowRight className="text-signal-amber" size={32} />
+              <span>Build.</span>
+              <ArrowRight className="text-signal-amber" size={32} />
+              <span className="text-signal-amber">Scale.</span>
+            </p>
+            <p className="mx-auto mt-5 max-w-xl text-white/70">
+              Start with a free scoping call. Engage only when it feels right.
             </p>
           </Reveal>
         </div>
       </section>
 
-      {/* ── Services ── */}
-      <section id="services" className="py-24" style={{ background: "#f8f9fb" }}>
-        <div className="max-w-6xl mx-auto px-6 lg:px-10">
-          <Reveal className="text-center max-w-2xl mx-auto mb-14">
-            <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: "#F5A623" }}>What We Do</p>
-            <h2 className="mt-4 text-3xl sm:text-4xl font-black" style={{ color: "#171340" }}>
-              Services Built Around You
-            </h2>
-          </Reveal>
+      {/* ═════════ CONTACT ═════════ */}
+      <section id="contact" className="bg-[#F6F5FC] py-20 lg:py-28">
+        <div className="container-x">
+          <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+            <Reveal>
+              <SectionHeading
+                eyebrow="Get in touch"
+                title={<>Let&apos;s talk about what you need.</>}
+                desc="Tell us about the role you need to fill or the product you want to build. We'll come back with a plan, not a pitch."
+              />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {services.map((s, i) => (
-              <Reveal key={s.title} delay={i * 0.1}>
-                <div
-                  className="h-full p-8 rounded-2xl bg-white transition-all duration-300 hover:-translate-y-1"
-                  style={{ boxShadow: "0 2px 16px rgba(23,19,64,0.06)", borderTop: "3px solid #F5A623" }}
-                >
-                  <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-5" style={{ background: "rgba(45,42,110,0.08)", color: "#2D2A6E" }}>
-                    {s.icon}
+              <ul className="mt-8 space-y-3">
+                {["Direct line to the people doing the work", "No commitment. Start with a free scoping call", "A response within one business day"].map(
+                  (t) => (
+                    <li key={t} className="flex items-start gap-3 text-sm font-medium text-ink-900">
+                      <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-signal-amber/20 text-[#b97800]">
+                        <Check size={12} strokeWidth={3} />
+                      </span>
+                      {t}
+                    </li>
+                  )
+                )}
+              </ul>
+
+              <div className="mt-10 space-y-4">
+                {[
+                  { icon: MapPin, label: "Office", content: <><span className="font-semibold text-ink-900">331 E Main Street, Suite 200</span><br />Rock Hill, SC 29730</> },
+                  { icon: Mail, label: "Email", content: <a href="mailto:hr@servasys.com" className="font-semibold text-ink-900 hover:text-ink-600">hr@servasys.com</a> },
+                  { icon: Globe, label: "Web", content: <a href="https://www.servasys.com" className="font-semibold text-ink-900 hover:text-ink-600">www.servasys.com</a> },
+                ].map((row) => (
+                  <div key={row.label} className="flex items-start gap-4 rounded-xl border border-[#ECEBF5] border-l-4 border-l-signal-amber bg-white p-5 text-sm text-gray-600">
+                    <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-ink-700/[0.07] text-ink-700">
+                      <row.icon size={18} />
+                    </span>
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#b97800]">{row.label}</p>
+                      <p className="mt-1 leading-relaxed">{row.content}</p>
+                    </div>
                   </div>
-                  <h3 className="text-lg font-bold mb-2" style={{ color: "#171340" }}>{s.title}</h3>
-                  <p className="text-sm leading-relaxed" style={{ color: "#52546b" }}>{s.desc}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Why Us ── */}
-      <section id="why" className="py-24 bg-white">
-        <div className="max-w-6xl mx-auto px-6 lg:px-10">
-          <Reveal className="text-center max-w-2xl mx-auto mb-14">
-            <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: "#F5A623" }}>Why Serva Systems</p>
-            <h2 className="mt-4 text-3xl sm:text-4xl font-black" style={{ color: "#171340" }}>
-              New Company, Clear Advantages
-            </h2>
-          </Reveal>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-6 max-w-3xl mx-auto">
-            {whyUs.map((item, i) => (
-              <Reveal key={item.title} delay={i * 0.08} className="flex gap-3">
-                <CheckIcon />
-                <div>
-                  <p className="font-bold text-sm" style={{ color: "#171340" }}>{item.title}</p>
-                  <p className="text-sm mt-1 leading-relaxed" style={{ color: "#52546b" }}>{item.desc}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Contact ── */}
-      <section id="contact" className="py-24" style={{ background: "#f8f9fb" }}>
-        <div className="max-w-5xl mx-auto px-6 lg:px-10">
-          <Reveal className="text-center max-w-2xl mx-auto mb-14">
-            <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: "#F5A623" }}>Get In Touch</p>
-            <h2 className="mt-4 text-3xl sm:text-4xl font-black" style={{ color: "#171340" }}>
-              Let&apos;s Build Something
-            </h2>
-          </Reveal>
-
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
-            {/* Info */}
-            <Reveal className="lg:col-span-2 flex flex-col gap-5">
-              <div style={{ background: "#ffffff", borderRadius: 12, padding: "24px 28px", boxShadow: "0 2px 12px rgba(23,19,64,0.06)", borderLeft: "4px solid #F5A623" }}>
-                <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "#F5A623", marginBottom: 8 }}>Office</p>
-                <p style={{ fontSize: 15, fontWeight: 600, color: "#171340", marginBottom: 2 }}>331 E Main Street, Suite 200</p>
-                <p style={{ fontSize: 14, color: "#6B7280" }}>Rock Hill, SC 29730</p>
-              </div>
-              <div style={{ background: "#ffffff", borderRadius: 12, padding: "24px 28px", boxShadow: "0 2px 12px rgba(23,19,64,0.06)", borderLeft: "4px solid #F5A623" }}>
-                <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "#F5A623", marginBottom: 8 }}>Email</p>
-                <a href="mailto:hr@servasys.com" style={{ fontSize: 15, fontWeight: 600, color: "#171340" }}>hr@servasys.com</a>
-              </div>
-              <div style={{ background: "#ffffff", borderRadius: 12, padding: "24px 28px", boxShadow: "0 2px 12px rgba(23,19,64,0.06)", borderLeft: "4px solid #F5A623" }}>
-                <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "#F5A623", marginBottom: 8 }}>Web</p>
-                <a href="https://www.servasys.com" style={{ fontSize: 15, fontWeight: 600, color: "#171340" }}>www.servasys.com</a>
+                ))}
               </div>
             </Reveal>
 
-            {/* Form */}
-            <Reveal delay={0.1} className="lg:col-span-3">
-              <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-8" style={{ boxShadow: "0 2px 16px rgba(23,19,64,0.06)" }}>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "#52546b" }}>Name</label>
-                    <input
-                      type="text" required value={form.name}
-                      onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      placeholder="Jane Doe"
-                      className="w-full px-4 py-3 rounded-lg border text-sm focus:outline-none focus:ring-2"
-                      style={{ borderColor: "#e7e8f0" }}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "#52546b" }}>Email</label>
-                    <input
-                      type="email" required value={form.email}
-                      onChange={(e) => setForm({ ...form, email: e.target.value })}
-                      placeholder="jane@company.com"
-                      className="w-full px-4 py-3 rounded-lg border text-sm focus:outline-none focus:ring-2"
-                      style={{ borderColor: "#e7e8f0" }}
-                    />
-                  </div>
-                </div>
-                <div className="mb-6">
-                  <label className="block text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "#52546b" }}>Message</label>
-                  <textarea
-                    required rows={5} value={form.message}
-                    onChange={(e) => setForm({ ...form, message: e.target.value })}
-                    placeholder="Tell us about your project..."
-                    className="w-full px-4 py-3 rounded-lg border text-sm focus:outline-none focus:ring-2 resize-none"
-                    style={{ borderColor: "#e7e8f0" }}
-                  />
-                </div>
-                <button type="submit" className="btn-primary w-full sm:w-auto justify-center">
-                  {formStatus === "sent" ? "Opening your email client..." : "Send Message"} <ArrowRight />
-                </button>
-              </form>
+            <Reveal delay={0.1}>
+              <ContactForm />
             </Reveal>
           </div>
         </div>
